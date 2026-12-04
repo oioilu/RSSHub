@@ -1,0 +1,606 @@
+From 8200941199742aa56e9d2c1876735fd516cae869 Mon Sep 17 00:00:00 2001
+From: craftsman <craftsman@oioi.local>
+Date: Sat, 17 Oct 2026 11:43:04 +0800
+Subject: [PATCH] =?UTF-8?q?fix(vercel):=20pin=20sanitize-html>htmlparser2?=
+ =?UTF-8?q?=20to=209.1.0=20(CJS=20only)=20=E2=80=94=20=E4=BF=AE=20ERR=5FRE?=
+ =?UTF-8?q?QUIRE=5FESM=20=E5=AF=BC=E8=87=B4=E7=9A=84=E6=95=B4=E7=AB=99=205?=
+ =?UTF-8?q?00?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+上游新 lockfile 把 htmlparser2 解析到 12.0.0（ESM-only），而 sanitize-html@2.17.7 走 require()
+⇒ Node 24 下函数启动即死 ⇒ 全路由 FUNCTION_INVOCATION_FAILED。
+钉 9.1.0（唯一无 "type":"module" 的版本）。
+注：oioilu/RSSHub 已被 GitHub 归档（只读），本提交仅存本地 + 本 patch。
+---
+ -w             |   1 +
+ .gitignore     |   1 +
+ package.json   | 499 +++++++++++++++++++++++++------------------------
+ pnpm-lock.yaml |  15 +-
+ 4 files changed, 265 insertions(+), 251 deletions(-)
+ create mode 100644 -w
+
+diff --git a/-w b/-w
+new file mode 100644
+index 000000000..50f3cae05
+--- /dev/null
++++ b/-w
+@@ -0,0 +1 @@
++<html><head><title>Welcome to RSSHub!</title><meta name="color-scheme" content="light dark"/><script src="https://cdn.tailwindcss.com"></script><style>details::-webkit-scrollbar { width: 0.25rem; } details::-webkit-scrollbar-thumb { border-radius: 0.125rem; background-color: #e4e4e7; } details::-webkit-scrollbar-thumb:hover { background-color: #a1a1aa; } @media (prefers-color-scheme: dark) { details::-webkit-scrollbar-thumb { background-color: #3f3f46; } details::-webkit-scrollbar-thumb:hover { background-color: #52525b; } } @font-face { font-family: SN Pro; font-style: normal; font-display: swap; font-weight: 400; src: url(https://cdn.jsdelivr.net/fontsource/fonts/sn-pro@latest/latin-400-normal.woff2) format(woff2); } @font-face { font-family: SN Pro; font-style: normal; font-display: swap; font-weight: 500; src: url(https://cdn.jsdelivr.net/fontsource/fonts/sn-pro@latest/latin-500-normal.woff2) format(woff2); } @font-face { font-family: SN Pro; font-style: normal; font-display: swap; font-weight: 700; src: url(https://cdn.jsdelivr.net/fontsource/fonts/sn-pro@latest/latin-700-normal.woff2) format(woff2); } body { font-family: SN Pro, sans-serif; }</style></head><body class="antialiased min-h-screen text-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 flex flex-col"><div class="pointer-events-none absolute w-full min-h-screen dark:invert" style="background-image:url(&#39;data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMicgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyBmaWxsPSdub25lJyBzdHJva2U9J3JnYigxNSAyMyA0MiAvIDAuMDQpJz48cGF0aCBkPSdNMCAuNUgzMS41VjMyJy8+PC9zdmc+&#39;);mask-image:linear-gradient(transparent, black, transparent)"></div><div class="w-full grow shrink-0 py-8 flex items-center justify-center flex-col space-y-4"><img class="grayscale" src="/logo.png" alt="RSSHub" width="100" loading="lazy"/><h1 class="text-4xl font-bold">Looks like something went wrong</h1><div class="text-left w-[800px] space-y-6 !mt-10"><div class="space-y-2"><p class="mb-2 font-bold">Helpful Information</p><p class="message">Error Message:<br/><code class="mt-2 block max-h-28 overflow-auto bg-zinc-100 dark:bg-zinc-800 align-bottom w-fit details whitespace-pre-line">NotFoundError: The route does not exist or has been deleted.</code></p><p class="message">Route: <code class="ml-2 bg-zinc-100 dark:bg-zinc-800">/tmp/vc.out</code></p><p class="message">Full Route: <code class="ml-2 bg-zinc-100 dark:bg-zinc-800">/tmp/vc.out</code></p><p class="message">Node Version: <code class="ml-2 bg-zinc-100 dark:bg-zinc-800">v24.21.0</code></p><p class="message">Git Hash: <code class="ml-2 bg-zinc-100 dark:bg-zinc-800">a9de6d47</code></p><p class="message">Git Date: <code class="ml-2 bg-zinc-100 dark:bg-zinc-800"></code></p></div><div><p class="mb-2 font-bold">Report</p><p>After carefully reading the <a class="text-[#F5712C]" href="https://docs.rsshub.app/" target="_blank">document</a>, if you think this is a bug of RSSHub, please <a class="text-[#F5712C]" href="https://github.com/DIYgod/RSSHub/issues/new?assignees=&amp;labels=RSS+bug&amp;template=bug_report_en.yml" target="_blank">submit an issue</a> on GitHub.</p><p>在仔细阅读<a class="text-[#F5712C]" href="https://docs.rsshub.app/zh/" target="_blank">文档</a>后，如果你认为这是 RSSHub 的 bug，请在 GitHub <a class="text-[#F5712C]" href="https://github.com/DIYgod/RSSHub/issues/new?assignees=&amp;labels=RSS+bug&amp;template=bug_report_zh.yml" target="_blank">提交 issue</a>。</p></div><div><p class="mb-2 font-bold">Community</p><p>You can also join our <a class="text-[#F5712C]" target="_blank" href="https://t.me/rsshub">Telegram group</a>, or follow our <a class="text-[#F5712C]" target="_blank" href="https://t.me/awesomeRSSHub">Telegram channel</a> and <a target="_blank" href="https://x.com/intent/follow?screen_name=_RSSHub" class="text-[#F5712C]">Twitter</a> to get community support and news.</p><p>你也可以加入我们的 <a class="text-[#F5712C]" target="_blank" href="https://t.me/rsshub">Telegram 群组</a>，或关注我们的 <a class="text-[#F5712C]" target="_blank" href="https://t.me/awesomeRSSHub">Telegram 频道</a>和 <a target="_blank" href="https://x.com/intent/follow?screen_name=_RSSHub" class="text-[#F5712C]">Twitter</a> 获取社区支持和新闻。</p></div></div></div><div class="mt-4 pb-8 text-center w-full text-sm font-medium space-y-2"><p class="space-x-4"><a target="_blank" href="https://github.com/DIYgod/RSSHub"><picture><source srcset="https://icons.ly/github/_/fff" media="(prefers-color-scheme: dark)"/><img class="inline" src="https://icons.ly/github" alt="github" width="20" height="20"/></picture></a><a target="_blank" href="https://t.me/rsshub"><img class="inline" src="https://icons.ly/telegram" alt="telegram group" width="20" height="20"/></a><a target="_blank" href="https://t.me/awesomeRSSHub"><img class="inline" src="https://icons.ly/telegram" alt="telegram channel" width="20" height="20"/></a><a target="_blank" href="https://x.com/intent/follow?screen_name=_RSSHub" class="text-[#F5712C]"><picture><source srcset="https://icons.ly/x/_/fff" media="(prefers-color-scheme: dark)"/><img class="inline" src="https://icons.ly/x" alt="X" width="20" height="20"/></picture></a></p><p class="!mt-6">Please consider <a target="_blank" href="https://docs.rsshub.app/sponsor" class="text-[#F5712C]">sponsoring</a> to help keep this open source project alive.</p><p>Made with ❤️ by <a target="_blank" href="https://diygod.cc" class="text-[#F5712C]">DIYgod</a> and <a target="_blank" href="https://github.com/DIYgod/RSSHub/graphs/contributors" class="text-[#F5712C]">Contributors</a> under AGPL-3.0 License.</p></div></body></html>
+\ No newline at end of file
+diff --git a/.gitignore b/.gitignore
+index c89d6eb8d..7bcea86ae 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -41,3 +41,4 @@ yarn.lock
+ yarn-error.log
+ 
+ dist-container
++.env*
+diff --git a/package.json b/package.json
+index b04e3675d..ebc142ffb 100644
+--- a/package.json
++++ b/package.json
+@@ -1,254 +1,255 @@
+ {
+-    "name": "rsshub",
+-    "version": "1.0.0",
+-    "description": "Make RSS Great Again!",
+-    "keywords": [
+-        "RSS"
+-    ],
+-    "homepage": "https://github.com/DIYgod/RSSHub#readme",
+-    "bugs": {
+-        "url": "https://github.com/DIYgod/RSSHub/issues"
+-    },
+-    "license": "AGPL-3.0",
+-    "author": "DIYgod",
+-    "repository": {
+-        "type": "git",
+-        "url": "git+https://github.com/DIYgod/RSSHub.git"
+-    },
+-    "files": [
+-        "dist-lib"
++  "name": "rsshub",
++  "version": "1.0.0",
++  "description": "Make RSS Great Again!",
++  "keywords": [
++    "RSS"
++  ],
++  "homepage": "https://github.com/DIYgod/RSSHub#readme",
++  "bugs": {
++    "url": "https://github.com/DIYgod/RSSHub/issues"
++  },
++  "license": "AGPL-3.0",
++  "author": "DIYgod",
++  "repository": {
++    "type": "git",
++    "url": "git+https://github.com/DIYgod/RSSHub.git"
++  },
++  "files": [
++    "dist-lib"
++  ],
++  "type": "module",
++  "exports": {
++    ".": {
++      "types": "./dist-lib/pkg.d.mts",
++      "import": "./dist-lib/pkg.mjs"
++    }
++  },
++  "scripts": {
++    "build": "npm run build:routes && tsdown",
++    "build:docs": "npm run build:routes && tsx scripts/workflow/build-docs.ts",
++    "build:lib": "npm run build:routes && tsdown --config ./tsdown-lib.config.ts",
++    "build:playwright:worker": "tsx scripts/workflow/build-playwright-worker.ts",
++    "build:routes": "cross-env NODE_ENV=dev tsx scripts/workflow/build-routes.ts",
++    "build:routes:worker": "cross-env NODE_ENV=dev WORKER_BUILD=true tsx scripts/workflow/build-routes.ts",
++    "container-build": "tsdown --config ./tsdown-container.config.ts",
++    "container-deploy": "npm run container-build && wrangler deploy --config wrangler-container.toml --containers-rollout=immediate",
++    "dev": "cross-env NODE_ENV=dev NODE_OPTIONS='--max-http-header-size=32768' tsx watch --inspect --clear-screen=false lib/index.ts",
++    "dev:cache": "cross-env NODE_ENV=production NODE_OPTIONS='--max-http-header-size=32768' tsx watch --clear-screen=false lib/index.ts",
++    "eslint": "eslint --cache . --concurrency auto",
++    "format": "oxlint --type-aware --fix . && oxfmt .",
++    "format:check": "oxlint --type-aware . && oxfmt . --check",
++    "format:description": "tsx scripts/workflow/format-description.ts",
++    "format:staged": "prek run",
++    "lint": "oxlint --type-aware .",
++    "prepare": "prek install || true",
++    "prepublishOnly": "npm run build:lib",
++    "profiling": "cross-env NODE_ENV=production tsx --prof lib/index.ts",
++    "start": "cross-env NODE_ENV=production NODE_OPTIONS='--max-http-header-size=32768' node dist/index.mjs",
++    "test": "npm run format:check && npm run vitest:coverage",
++    "typecheck": "tsc --noEmit",
++    "vercel-build": "npm run build:routes && tsdown --config ./tsdown-vercel.config.ts",
++    "vitest": "cross-env NODE_ENV=test vitest",
++    "vitest:coverage": "cross-env NODE_ENV=test vitest --coverage.enabled --reporter=junit",
++    "vitest:fullroutes": "cross-env NODE_ENV=test FULL_ROUTES_TEST=true vitest --reporter=json --reporter=default --outputFile=\"./assets/build/test-full-routes.json\" lib/app.test.ts",
++    "vitest:watch": "cross-env NODE_ENV=test vitest --watch",
++    "vitest:workerd": "cross-env NODE_ENV=test vitest run --config vitest.workers.config.ts",
++    "worker-build": "npm run build:playwright:worker && npm run build:routes:worker && tsdown --config ./tsdown-worker.config.ts",
++    "worker-deploy": "npm run worker-build && wrangler deploy",
++    "worker-dev": "npm run worker-build && wrangler dev",
++    "worker-test": "npm run build:routes && npm run worker-build && vitest run lib/worker.test.ts"
++  },
++  "dependencies": {
++    "@bbob/html": "4.4.1",
++    "@bbob/plugin-helper": "4.4.1",
++    "@bbob/preset-html5": "4.4.1",
++    "@googleapis/youtube": "39.0.1",
++    "@honeybadger-io/js": "6.16.5",
++    "@hono/node-server": "2.1.3",
++    "@hono/zod-openapi": "1.6.3",
++    "@jocmp/mercury-parser": "3.1.1",
++    "@notionhq/client": "5.26.0",
++    "@opentelemetry/api": "1.9.1",
++    "@opentelemetry/exporter-prometheus": "0.222.0",
++    "@opentelemetry/exporter-trace-otlp-http": "0.222.0",
++    "@opentelemetry/resources": "2.11.0",
++    "@opentelemetry/sdk-metrics": "2.11.0",
++    "@opentelemetry/sdk-trace-base": "2.11.0",
++    "@opentelemetry/semantic-conventions": "1.43.0",
++    "@oxc-parser/binding-wasm32-wasip1": "0.152.0",
++    "@rss3/sdk": "0.0.25",
++    "@scalar/hono-api-reference": "0.12.6",
++    "@sentry/node": "11.1.0",
++    "cheerio": "1.2.0",
++    "city-timezones": "1.3.4",
++    "cross-env": "10.1.0",
++    "crypto-js": "4.2.0",
++    "currency-symbol-map": "5.1.0",
++    "dayjs": "1.11.23",
++    "destr": "2.0.5",
++    "dotenv": "18.0.4",
++    "entities": "8.1.0",
++    "etag": "1.8.1",
++    "fanfou-sdk": "6.0.0",
++    "google-play-scraper": "10.1.3",
++    "header-generator": "2.1.88",
++    "hono": "4.13.11",
++    "html-to-text": "10.0.1",
++    "http-cookie-agent": "8.0.0",
++    "https-proxy-agent": "9.1.0",
++    "iconv-lite": "0.7.3",
++    "imapflow": "2.1.2",
++    "ioredis": "6.0.0",
++    "ip-regex": "5.0.0",
++    "jsdom": "30.1.1",
++    "json-bigint": "1.0.0",
++    "jsrsasign": "11.1.5",
++    "lru-cache": "11.5.3",
++    "lz-string": "1.5.0",
++    "markdown-it": "15.0.2",
++    "mixi2": "0.2.2",
++    "narou": "2.0.1",
++    "notion-to-md": "3.1.9",
++    "oauth-1.0a": "2.2.6",
++    "ofetch": "1.5.1",
++    "otplib": "13.5.0",
++    "oxc-parser": "0.152.0",
++    "p-map": "7.0.8",
++    "pac-proxy-agent": "9.1.0",
++    "patchright": "1.63.0",
++    "postal-mime": "4.0.0",
++    "query-string": "9.5.1",
++    "rate-limiter-flexible": "11.2.1",
++    "re2js": "2.8.6",
++    "rfc4648": "1.5.4",
++    "rss-parser": "3.13.0",
++    "sanitize-html": "2.17.7",
++    "simplecc-wasm": "1.1.1",
++    "sm-crypto-v2": "1.15.1",
++    "socks-proxy-agent": "10.1.0",
++    "source-map": "0.8.0",
++    "teleproto": "1.229.0",
++    "title": "4.0.1",
++    "tldts": "7.4.16",
++    "tosource": "2.0.0-alpha.3",
++    "tough-cookie": "6.0.2",
++    "tsx": "4.23.15",
++    "twitter-api-v2": "1.29.1",
++    "ufo": "1.6.4",
++    "undici": "8.10.2",
++    "uuid": "14.0.2",
++    "vm2": "3.12.2",
++    "winston": "3.19.0",
++    "x-client-transaction-id": "0.3.2",
++    "xxhash-wasm": "1.1.0",
++    "youtube-caption-extractor": "1.10.2",
++    "youtubei.js": "18.1.0",
++    "zod": "4.6.5"
++  },
++  "devDependencies": {
++    "@actions/core": "3.0.1",
++    "@actions/github": "9.1.1",
++    "@bbob/types": "4.4.1",
++    "@cloudflare/containers": "0.3.7",
++    "@cloudflare/playwright": "1.3.6",
++    "@cloudflare/vitest-plugin": "1.3.1",
++    "@cloudflare/workers-types": "5.20260929.1",
++    "@eslint/js": "10.0.1",
++    "@j178/prek": "0.5.4",
++    "@mswjs/interceptors": "0.45.6",
++    "@oxlint/plugins": "1.86.0",
++    "@stylistic/eslint-plugin": "5.10.0",
++    "@types/crypto-js": "4.2.2",
++    "@types/eslint": "9.6.1",
++    "@types/etag": "1.8.4",
++    "@types/fs-extra": "11.0.4",
++    "@types/html-to-text": "9.0.4",
++    "@types/js-beautify": "1.14.3",
++    "@types/jsdom": "30.0.0",
++    "@types/json-bigint": "1.0.4",
++    "@types/jsrsasign": "10.5.15",
++    "@types/module-alias": "2.0.4",
++    "@types/node": "26.6.3",
++    "@types/sanitize-html": "2.16.2",
++    "@typescript-eslint/eslint-plugin": "8.71.0",
++    "@typescript-eslint/parser": "8.71.0",
++    "@vercel/nft": "1.11.0",
++    "@vitest/coverage-v8": "4.1.11",
++    "discord-api-types": "0.38.56",
++    "domhandler": "6.0.1",
++    "eslint": "10.11.0",
++    "eslint-nibble": "9.1.1",
++    "eslint-plugin-n": "18.4.0",
++    "eslint-plugin-regexp": "3.3.1",
++    "eslint-plugin-simple-import-sort": "14.0.0",
++    "eslint-plugin-unicorn": "76.0.0",
++    "eslint-plugin-yml": "3.8.1",
++    "fast-string-width": "3.0.2",
++    "fs-extra": "11.4.1",
++    "globals": "17.12.0",
++    "js-beautify": "2.0.3",
++    "mockdate": "3.0.5",
++    "msw": "3.0.1",
++    "node-network-devtools": "1.0.30",
++    "oxfmt": "0.71.0",
++    "oxlint": "1.86.0",
++    "oxlint-plugin-eslint": "1.86.0",
++    "oxlint-tsgolint": "7.0.2003",
++    "remark": "15.0.1",
++    "remark-gfm": "4.0.1",
++    "remark-pangu": "2.2.0",
++    "remark-parse": "11.0.0",
++    "rolldown": "1.2.11",
++    "tsdown": "0.23.0",
++    "typescript": "npm:@typescript/typescript6@6.0.2",
++    "typescript-7": "npm:typescript@7.0.2",
++    "unified": "11.0.5",
++    "unrun": "0.3.1",
++    "vite-tsconfig-paths": "7.0.0-alpha.3",
++    "vitest": "4.1.11",
++    "wrangler": "4.143.0",
++    "yaml-eslint-parser": "2.1.0"
++  },
++  "engines": {
++    "node": "^22.22.2 || ^24.15.0"
++  },
++  "packageManager": "pnpm@10.34.6+sha512.7e1ae66a83a9143c118cc1944f37cc4f2b8acddeda4b001cfa78908f6e46e45e15292739ca6c9d026426cc757e9318cc98c5551d6a16c165097b0028ba87b4e6",
++  "pnpm": {
++    "onlyBuiltDependencies": [
++      "bufferutil",
++      "core-js",
++      "es5-ext",
++      "esbuild",
++      "eslint-nibble",
++      "patchright",
++      "patchright-core",
++      "protobufjs",
++      "rolldown",
++      "sharp",
++      "sleep",
++      "unrs-resolver",
++      "utf-8-validate",
++      "vue-demi",
++      "workerd",
++      "wrangler"
+     ],
+-    "type": "module",
+-    "exports": {
+-        ".": {
+-            "types": "./dist-lib/pkg.d.mts",
+-            "import": "./dist-lib/pkg.mjs"
+-        }
+-    },
+-    "scripts": {
+-        "build": "npm run build:routes && tsdown",
+-        "build:docs": "npm run build:routes && tsx scripts/workflow/build-docs.ts",
+-        "build:lib": "npm run build:routes && tsdown --config ./tsdown-lib.config.ts",
+-        "build:playwright:worker": "tsx scripts/workflow/build-playwright-worker.ts",
+-        "build:routes": "cross-env NODE_ENV=dev tsx scripts/workflow/build-routes.ts",
+-        "build:routes:worker": "cross-env NODE_ENV=dev WORKER_BUILD=true tsx scripts/workflow/build-routes.ts",
+-        "container-build": "tsdown --config ./tsdown-container.config.ts",
+-        "container-deploy": "npm run container-build && wrangler deploy --config wrangler-container.toml --containers-rollout=immediate",
+-        "dev": "cross-env NODE_ENV=dev NODE_OPTIONS='--max-http-header-size=32768' tsx watch --inspect --clear-screen=false lib/index.ts",
+-        "dev:cache": "cross-env NODE_ENV=production NODE_OPTIONS='--max-http-header-size=32768' tsx watch --clear-screen=false lib/index.ts",
+-        "eslint": "eslint --cache . --concurrency auto",
+-        "format": "oxlint --type-aware --fix . && oxfmt .",
+-        "format:check": "oxlint --type-aware . && oxfmt . --check",
+-        "format:description": "tsx scripts/workflow/format-description.ts",
+-        "format:staged": "prek run",
+-        "lint": "oxlint --type-aware .",
+-        "prepare": "prek install || true",
+-        "prepublishOnly": "npm run build:lib",
+-        "profiling": "cross-env NODE_ENV=production tsx --prof lib/index.ts",
+-        "start": "cross-env NODE_ENV=production NODE_OPTIONS='--max-http-header-size=32768' node dist/index.mjs",
+-        "test": "npm run format:check && npm run vitest:coverage",
+-        "typecheck": "tsc --noEmit",
+-        "vercel-build": "npm run build:routes && tsdown --config ./tsdown-vercel.config.ts",
+-        "vitest": "cross-env NODE_ENV=test vitest",
+-        "vitest:coverage": "cross-env NODE_ENV=test vitest --coverage.enabled --reporter=junit",
+-        "vitest:fullroutes": "cross-env NODE_ENV=test FULL_ROUTES_TEST=true vitest --reporter=json --reporter=default --outputFile=\"./assets/build/test-full-routes.json\" lib/app.test.ts",
+-        "vitest:watch": "cross-env NODE_ENV=test vitest --watch",
+-        "vitest:workerd": "cross-env NODE_ENV=test vitest run --config vitest.workers.config.ts",
+-        "worker-build": "npm run build:playwright:worker && npm run build:routes:worker && tsdown --config ./tsdown-worker.config.ts",
+-        "worker-deploy": "npm run worker-build && wrangler deploy",
+-        "worker-dev": "npm run worker-build && wrangler dev",
+-        "worker-test": "npm run build:routes && npm run worker-build && vitest run lib/worker.test.ts"
+-    },
+-    "dependencies": {
+-        "@bbob/html": "4.4.1",
+-        "@bbob/plugin-helper": "4.4.1",
+-        "@bbob/preset-html5": "4.4.1",
+-        "@googleapis/youtube": "39.0.1",
+-        "@honeybadger-io/js": "6.16.5",
+-        "@hono/node-server": "2.1.3",
+-        "@hono/zod-openapi": "1.6.3",
+-        "@jocmp/mercury-parser": "3.1.1",
+-        "@notionhq/client": "5.26.0",
+-        "@opentelemetry/api": "1.9.1",
+-        "@opentelemetry/exporter-prometheus": "0.222.0",
+-        "@opentelemetry/exporter-trace-otlp-http": "0.222.0",
+-        "@opentelemetry/resources": "2.11.0",
+-        "@opentelemetry/sdk-metrics": "2.11.0",
+-        "@opentelemetry/sdk-trace-base": "2.11.0",
+-        "@opentelemetry/semantic-conventions": "1.43.0",
+-        "@oxc-parser/binding-wasm32-wasip1": "0.152.0",
+-        "@rss3/sdk": "0.0.25",
+-        "@scalar/hono-api-reference": "0.12.6",
+-        "@sentry/node": "11.1.0",
+-        "cheerio": "1.2.0",
+-        "city-timezones": "1.3.4",
+-        "cross-env": "10.1.0",
+-        "crypto-js": "4.2.0",
+-        "currency-symbol-map": "5.1.0",
+-        "dayjs": "1.11.23",
+-        "destr": "2.0.5",
+-        "dotenv": "18.0.4",
+-        "entities": "8.1.0",
+-        "etag": "1.8.1",
+-        "fanfou-sdk": "6.0.0",
+-        "google-play-scraper": "10.1.3",
+-        "header-generator": "2.1.88",
+-        "hono": "4.13.11",
+-        "html-to-text": "10.0.1",
+-        "http-cookie-agent": "8.0.0",
+-        "https-proxy-agent": "9.1.0",
+-        "iconv-lite": "0.7.3",
+-        "imapflow": "2.1.2",
+-        "ioredis": "6.0.0",
+-        "ip-regex": "5.0.0",
+-        "jsdom": "30.1.1",
+-        "json-bigint": "1.0.0",
+-        "jsrsasign": "11.1.5",
+-        "lru-cache": "11.5.3",
+-        "lz-string": "1.5.0",
+-        "markdown-it": "15.0.2",
+-        "mixi2": "0.2.2",
+-        "narou": "2.0.1",
+-        "notion-to-md": "3.1.9",
+-        "oauth-1.0a": "2.2.6",
+-        "ofetch": "1.5.1",
+-        "otplib": "13.5.0",
+-        "oxc-parser": "0.152.0",
+-        "p-map": "7.0.8",
+-        "pac-proxy-agent": "9.1.0",
+-        "patchright": "1.63.0",
+-        "postal-mime": "4.0.0",
+-        "query-string": "9.5.1",
+-        "rate-limiter-flexible": "11.2.1",
+-        "re2js": "2.8.6",
+-        "rfc4648": "1.5.4",
+-        "rss-parser": "3.13.0",
+-        "sanitize-html": "2.17.7",
+-        "simplecc-wasm": "1.1.1",
+-        "sm-crypto-v2": "1.15.1",
+-        "socks-proxy-agent": "10.1.0",
+-        "source-map": "0.8.0",
+-        "teleproto": "1.229.0",
+-        "title": "4.0.1",
+-        "tldts": "7.4.16",
+-        "tosource": "2.0.0-alpha.3",
+-        "tough-cookie": "6.0.2",
+-        "tsx": "4.23.15",
+-        "twitter-api-v2": "1.29.1",
+-        "ufo": "1.6.4",
+-        "undici": "8.10.2",
+-        "uuid": "14.0.2",
+-        "vm2": "3.12.2",
+-        "winston": "3.19.0",
+-        "x-client-transaction-id": "0.3.2",
+-        "xxhash-wasm": "1.1.0",
+-        "youtube-caption-extractor": "1.10.2",
+-        "youtubei.js": "18.1.0",
+-        "zod": "4.6.5"
+-    },
+-    "devDependencies": {
+-        "@actions/core": "3.0.1",
+-        "@actions/github": "9.1.1",
+-        "@bbob/types": "4.4.1",
+-        "@cloudflare/containers": "0.3.7",
+-        "@cloudflare/playwright": "1.3.6",
+-        "@cloudflare/vitest-plugin": "1.3.1",
+-        "@cloudflare/workers-types": "5.20260929.1",
+-        "@eslint/js": "10.0.1",
+-        "@j178/prek": "0.5.4",
+-        "@mswjs/interceptors": "0.45.6",
+-        "@oxlint/plugins": "1.86.0",
+-        "@stylistic/eslint-plugin": "5.10.0",
+-        "@types/crypto-js": "4.2.2",
+-        "@types/eslint": "9.6.1",
+-        "@types/etag": "1.8.4",
+-        "@types/fs-extra": "11.0.4",
+-        "@types/html-to-text": "9.0.4",
+-        "@types/js-beautify": "1.14.3",
+-        "@types/jsdom": "30.0.0",
+-        "@types/json-bigint": "1.0.4",
+-        "@types/jsrsasign": "10.5.15",
+-        "@types/module-alias": "2.0.4",
+-        "@types/node": "26.6.3",
+-        "@types/sanitize-html": "2.16.2",
+-        "@typescript-eslint/eslint-plugin": "8.71.0",
+-        "@typescript-eslint/parser": "8.71.0",
+-        "@vercel/nft": "1.11.0",
+-        "@vitest/coverage-v8": "4.1.11",
+-        "discord-api-types": "0.38.56",
+-        "domhandler": "6.0.1",
+-        "eslint": "10.11.0",
+-        "eslint-nibble": "9.1.1",
+-        "eslint-plugin-n": "18.4.0",
+-        "eslint-plugin-regexp": "3.3.1",
+-        "eslint-plugin-simple-import-sort": "14.0.0",
+-        "eslint-plugin-unicorn": "76.0.0",
+-        "eslint-plugin-yml": "3.8.1",
+-        "fast-string-width": "3.0.2",
+-        "fs-extra": "11.4.1",
+-        "globals": "17.12.0",
+-        "js-beautify": "2.0.3",
+-        "mockdate": "3.0.5",
+-        "msw": "3.0.1",
+-        "node-network-devtools": "1.0.30",
+-        "oxfmt": "0.71.0",
+-        "oxlint": "1.86.0",
+-        "oxlint-plugin-eslint": "1.86.0",
+-        "oxlint-tsgolint": "7.0.2003",
+-        "remark": "15.0.1",
+-        "remark-gfm": "4.0.1",
+-        "remark-pangu": "2.2.0",
+-        "remark-parse": "11.0.0",
+-        "rolldown": "1.2.11",
+-        "tsdown": "0.23.0",
+-        "typescript": "npm:@typescript/typescript6@6.0.2",
+-        "typescript-7": "npm:typescript@7.0.2",
+-        "unified": "11.0.5",
+-        "unrun": "0.3.1",
+-        "vite-tsconfig-paths": "7.0.0-alpha.3",
+-        "vitest": "4.1.11",
+-        "wrangler": "4.143.0",
+-        "yaml-eslint-parser": "2.1.0"
+-    },
+-    "engines": {
+-        "node": "^22.22.2 || ^24.15.0"
++    "overrides": {
++      "difflib": "https://codeload.github.com/postlight/difflib.js/tar.gz/32e8e38c7fcd935241b9baab71bb432fd9b166ed",
++      "es-set-tostringtag": "npm:@nolyfill/es-set-tostringtag@^1",
++      "google-play-scraper>got": "^14.6.4",
++      "google-play-scraper>ramda": "^0.32.0",
++      "google-play-scraper>tough-cookie": "^6.0.0",
++      "hasown": "npm:@nolyfill/hasown@^1",
++      "rss-parser@3.13.0>entities": "^8.1.0",
++      "rss-parser@3.13.0>xml2js": "^0.6.2",
++      "safe-buffer": "npm:@nolyfill/safe-buffer@^1",
++      "safer-buffer": "npm:@nolyfill/safer-buffer@^1",
++      "side-channel": "npm:@nolyfill/side-channel@^1",
++      "sanitize-html>htmlparser2": "9.1.0"
+     },
+-    "packageManager": "pnpm@10.34.6+sha512.7e1ae66a83a9143c118cc1944f37cc4f2b8acddeda4b001cfa78908f6e46e45e15292739ca6c9d026426cc757e9318cc98c5551d6a16c165097b0028ba87b4e6",
+-    "pnpm": {
+-        "onlyBuiltDependencies": [
+-            "bufferutil",
+-            "core-js",
+-            "es5-ext",
+-            "esbuild",
+-            "eslint-nibble",
+-            "patchright",
+-            "patchright-core",
+-            "protobufjs",
+-            "rolldown",
+-            "sharp",
+-            "sleep",
+-            "unrs-resolver",
+-            "utf-8-validate",
+-            "vue-demi",
+-            "workerd",
+-            "wrangler"
+-        ],
+-        "overrides": {
+-            "difflib": "https://codeload.github.com/postlight/difflib.js/tar.gz/32e8e38c7fcd935241b9baab71bb432fd9b166ed",
+-            "es-set-tostringtag": "npm:@nolyfill/es-set-tostringtag@^1",
+-            "google-play-scraper>got": "^14.6.4",
+-            "google-play-scraper>ramda": "^0.32.0",
+-            "google-play-scraper>tough-cookie": "^6.0.0",
+-            "hasown": "npm:@nolyfill/hasown@^1",
+-            "rss-parser@3.13.0>entities": "^8.1.0",
+-            "rss-parser@3.13.0>xml2js": "^0.6.2",
+-            "safe-buffer": "npm:@nolyfill/safe-buffer@^1",
+-            "safer-buffer": "npm:@nolyfill/safer-buffer@^1",
+-            "side-channel": "npm:@nolyfill/side-channel@^1"
+-        },
+-        "patchedDependencies": {
+-            "rss-parser@3.13.0": "patches/rss-parser@3.13.0.patch",
+-            "teleproto@1.229.0": "patches/teleproto@1.229.0.patch"
+-        }
++    "patchedDependencies": {
++      "rss-parser@3.13.0": "patches/rss-parser@3.13.0.patch",
++      "teleproto@1.229.0": "patches/teleproto@1.229.0.patch"
+     }
++  }
+ }
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 2d7b70525..e3ba625d1 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -16,6 +16,7 @@ overrides:
+   safe-buffer: npm:@nolyfill/safe-buffer@^1
+   safer-buffer: npm:@nolyfill/safer-buffer@^1
+   side-channel: npm:@nolyfill/side-channel@^1
++  sanitize-html>htmlparser2: 9.1.0
+ 
+ patchedDependencies:
+   rss-parser@3.13.0:
+@@ -3953,7 +3954,7 @@ packages:
+     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
+ 
+   difflib@https://codeload.github.com/postlight/difflib.js/tar.gz/32e8e38c7fcd935241b9baab71bb432fd9b166ed:
+-    resolution: {tarball: https://codeload.github.com/postlight/difflib.js/tar.gz/32e8e38c7fcd935241b9baab71bb432fd9b166ed}
++    resolution: {gitHosted: true, integrity: sha512-OG2C++3YYIzflFjA9irnexBs9eUS6KUOViAssV4oSo4W8HAl86TV+DoFYhdSXVaFd4z5htsM3zzs64WJybH4cQ==, tarball: https://codeload.github.com/postlight/difflib.js/tar.gz/32e8e38c7fcd935241b9baab71bb432fd9b166ed}
+     version: 0.2.6
+ 
+   discord-api-types@0.38.56:
+@@ -4521,6 +4522,9 @@ packages:
+     resolution: {integrity: sha512-Tz7u1i95/g2x2jz81+x0FBVhBhY5aRTvD3tXXdFaljuNdzDLJ8UGNRrTcj2cgQvAg3iW/h77Fz15nLW0L0CrZw==}
+     engines: {node: '>=20.19.0'}
+ 
++  htmlparser2@9.1.0:
++    resolution: {integrity: sha512-5zfg6mHUoaer/97TxnGpxmbR7zJtPwIYFMZ/H5ucTlPZhKvtum05yiPK3Mgai3a0DyVxv7qYqoweaEd2nrYQzQ==}
++
+   http-cache-semantics@4.2.0:
+     resolution: {integrity: sha512-dTxcvPXqPvXBQpq5dUr6mEMJX4oIEFv6bwom3FDwKRDsuIjjJGANqhBuoAn9c1RQJIdAKav33ED65E2ys+87QQ==}
+ 
+@@ -9975,6 +9979,13 @@ snapshots:
+       domutils: 4.0.2
+       entities: 8.1.0
+ 
++  htmlparser2@9.1.0:
++    dependencies:
++      domelementtype: 2.3.0
++      domhandler: 5.0.3
++      domutils: 3.2.2
++      entities: 4.5.0
++
+   http-cache-semantics@4.2.0: {}
+ 
+   http-cookie-agent@8.0.0(tough-cookie@6.0.2)(undici@8.10.2):
+@@ -11457,7 +11468,7 @@ snapshots:
+     dependencies:
+       deepmerge: 4.3.1
+       escape-string-regexp: 4.0.0
+-      htmlparser2: 12.0.0
++      htmlparser2: 9.1.0
+       is-plain-object: 5.0.0
+       launder: 1.7.1
+       parse-srcset: 1.0.2
+-- 
+2.56.0
+
